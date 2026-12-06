@@ -3,144 +3,587 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
 <title>Slide Reader</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  padding: 20px;
+  padding: 16px;
   font-family: Arial, sans-serif;
   background: #f3f0fa;
   color: #29233b;
 }
+
 main {
-  max-width: 700px;
+  max-width: 850px;
   margin: auto;
 }
-h1 { text-align: center; }
+
+h1 { text-align: center; color: #59428f; }
+h2 { font-size: 19px; }
+
 .panel {
   background: white;
-  padding: 18px;
+  padding: 16px;
   border-radius: 16px;
-  margin: 16px 0;
+  margin: 15px 0;
   box-shadow: 0 3px 12px #00000010;
 }
+
 button, .upload {
   border: 0;
   border-radius: 10px;
-  padding: 13px 18px;
+  padding: 12px 17px;
   background: #6650a4;
   color: white;
-  font-size: 17px;
+  font-size: 16px;
   cursor: pointer;
+  margin: 4px;
 }
-button:disabled { opacity: .4; }
-input[type=file] { max-width: 100%; }
-#preview {
-  max-width: 100%;
-  display: block;
-  margin: 15px auto;
+
+button:disabled {
+  opacity: .35;
+  cursor: default;
 }
-.controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+
+button.secondary {
+  background: #e9e3f5;
+  color: #493875;
 }
-#counter {
-  font-size: 20px;
-  font-weight: bold;
+
+button.danger {
+  background: #a84455;
 }
+
 .note {
   color: #716b80;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+#file { max-width: 100%; }
+
+#status {
+  margin-top: 12px;
+  color: #59428f;
+  font-weight: bold;
+}
+
+#workArea {
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid #ddd5ec;
+  border-radius: 10px;
+  background: #fafafa;
+  position: relative;
+  min-height: 80px;
+}
+
+#imageWrap {
+  position: relative;
+  width: 100%;
+  display: none;
+  line-height: 0;
+}
+
+#scoreImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+#drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  overflow: visible;
+}
+
+.measure {
+  fill: #8c65e8;
+  fill-opacity: .12;
+  stroke: #7048bd;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.measure.selected {
+  fill: #f2a93b;
+  fill-opacity: .25;
+  stroke: #d47b00;
+  stroke-width: 5;
+}
+
+.temporary {
+  fill: #48a9a0;
+  fill-opacity: .16;
+  stroke: #248b82;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+#counter {
+  font-weight: bold;
+  font-size: 19px;
+  min-width: 75px;
+  text-align: center;
+}
+
+#measureList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.measureButton {
+  background: #e9e3f5;
+  color: #493875;
+}
+
+.measureButton.active {
+  background: #6650a4;
+  color: white;
+}
+
+#zoomCanvas {
+  width: 100%;
+  display: block;
+  max-height: 420px;
+  object-fit: contain;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.empty {
+  padding: 25px 10px;
+  text-align: center;
+  color: #999;
   line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  body { padding: 9px; }
+  .panel { padding: 12px; }
+  button { padding: 12px 13px; }
 }
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>🎼 Slide Reader</h1>
-<p style="text-align:center">קוראים, מנגנים ומתקדמים יחד</p>
+<p style="text-align:center">
+קוראים, מסמנים ומנגנים יחד
+</p>
 
 <section class="panel">
-<h3>1. העלאת תווים</h3>
-<input id="file" type="file"
-accept="image/*,.pdf">
-<p class="note">אפשר להעלות צילום תווים או קובץ PDF.</p>
-<div id="status"></div>
-<img id="preview" hidden>
+<h2>1. העלאת תווים</h2>
+
+<input id="file" type="file" accept="image/*">
+
+<p class="note">
+העלי צילום של תווים מהמכשיר שלך.
+מומלץ צילום ברור וישר.
+</p>
+
+<div id="status">ממתין להעלאת תווים...</div>
 </section>
 
 <section class="panel">
-<h3>2. מעבר בין תיבות</h3>
+<h2>2. סימון תיבות</h2>
+
+<p class="note">
+הניחי אצבע על התווים וגררי באלכסון
+כדי ליצור מלבן סביב תיבה.
+חזרי על הפעולה כדי לסמן תיבות נוספות.
+</p>
+
+<div id="workArea">
+  <div id="emptyMessage" class="empty">
+    🎵 התווים יופיעו כאן לאחר העלאת תמונה
+  </div>
+
+  <div id="imageWrap">
+    <img id="scoreImage" alt="צילום התווים">
+
+    <svg id="drawing"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none">
+
+      <g id="rectangles"></g>
+      <rect id="draft" class="temporary"
+        x="0" y="0" width="0" height="0"
+        visibility="hidden"/>
+    </svg>
+  </div>
+</div>
+
 <div class="controls">
-<button id="prev" disabled>הקודמת</button>
-<span id="counter">0 / 0</span>
-<button id="next" disabled>הבאה</button>
+  <button class="secondary" id="deleteOne" disabled>
+    מחיקת תיבה נבחרת
+  </button>
+
+  <button class="danger" id="clearAll" disabled>
+    מחיקת כל הסימונים
+  </button>
+</div>
+
+<p class="note">
+לחיצה על מלבן קיים תבחר את התיבה שלו.
+</p>
+</section>
+
+<section class="panel">
+<h2>3. התיבות שסימנת</h2>
+
+<div id="measureList">
+  <span class="note">עדיין לא סומנו תיבות.</span>
 </div>
 </section>
 
 <section class="panel">
-<h3>3. אזור העבודה</h3>
-<p class="note">
-בגרסה הבאה נוסיף סימון תיבות, הגדלה,
-וחזרה על תיבה נבחרת.
-</p>
+<h2>4. ניווט בין התיבות</h2>
+
+<div class="controls">
+  <button id="prev" disabled>◀ הקודמת</button>
+  <span id="counter">0 / 0</span>
+  <button id="next" disabled>הבאה ▶</button>
+</div>
 </section>
+
+<section class="panel">
+<h2>5. הגדלת התיבה הנבחרת</h2>
+
+<canvas id="zoomCanvas" hidden></canvas>
+
+<div id="zoomEmpty" class="empty">
+  בחרי תיבה כדי לראות אותה בהגדלה.
+</div>
+</section>
+
 </main>
 
 <script>
 const file = document.getElementById('file');
-const preview = document.getElementById('preview');
+const image = document.getElementById('scoreImage');
+const imageWrap = document.getElementById('imageWrap');
+const emptyMessage = document.getElementById('emptyMessage');
+const svg = document.getElementById('drawing');
+const rectangles = document.getElementById('rectangles');
+const draft = document.getElementById('draft');
+
 const status = document.getElementById('status');
+const list = document.getElementById('measureList');
 const counter = document.getElementById('counter');
+
 const prev = document.getElementById('prev');
 const next = document.getElementById('next');
+const deleteOne = document.getElementById('deleteOne');
+const clearAll = document.getElementById('clearAll');
 
-let current = 0;
-let total = 0;
+const zoomCanvas = document.getElementById('zoomCanvas');
+const zoomEmpty = document.getElementById('zoomEmpty');
+const zoomContext = zoomCanvas.getContext('2d');
+
+let measures = [];
+let selected = -1;
+let drawing = false;
+let start = null;
+let objectURL = null;
+
+function update() {
+  counter.textContent =
+    measures.length === 0 ? '0 / 0' :
+    (selected + 1) + ' / ' + measures.length;
+
+  prev.disabled = selected <= 0;
+  next.disabled =
+    selected < 0 || selected >= measures.length - 1;
+
+  deleteOne.disabled = selected < 0;
+  clearAll.disabled = measures.length === 0;
+
+  renderList();
+  renderRectangles();
+  renderZoom();
+}
+
+function renderList() {
+  list.innerHTML = '';
+
+  if (measures.length === 0) {
+    list.innerHTML =
+      '<span class="note">עדיין לא סומנו תיבות.</span>';
+    return;
+  }
+
+  measures.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.className = 'measureButton' +
+      (i === selected ? ' active' : '');
+
+    b.textContent = 'תיבה ' + (i + 1);
+    b.onclick = () => {
+      selected = i;
+      update();
+    };
+
+    list.appendChild(b);
+  });
+}
+
+function renderRectangles() {
+  rectangles.innerHTML = '';
+
+  measures.forEach((m, i) => {
+    const r = document.createElementNS(
+      'http://www.w3.org/2000/svg', 'rect'
+    );
+
+    r.setAttribute('x', m.x * 1000);
+    r.setAttribute('y', m.y * 1000);
+    r.setAttribute('width', m.w * 1000);
+    r.setAttribute('height', m.h * 1000);
+    r.setAttribute('rx', 5);
+    r.setAttribute('class',
+      'measure' + (i === selected ? ' selected' : '')
+    );
+
+    rectangles.appendChild(r);
+  });
+}
+
+function renderZoom() {
+  if (selected < 0 || !image.naturalWidth) {
+    zoomCanvas.hidden = true;
+    zoomEmpty.hidden = false;
+    return;
+  }
+
+  const m = measures[selected];
+
+  const sx = m.x * image.naturalWidth;
+  const sy = m.y * image.naturalHeight;
+  const sw = m.w * image.naturalWidth;
+  const sh = m.h * image.naturalHeight;
+
+  if (sw < 1 || sh < 1) return;
+
+  const scale = Math.min(1200 / sw, 700 / sh, 3);
+
+  zoomCanvas.width = Math.max(1, Math.round(sw * scale));
+  zoomCanvas.height = Math.max(1, Math.round(sh * scale));
+
+  zoomContext.clearRect(
+    0, 0, zoomCanvas.width, zoomCanvas.height
+  );
+
+  zoomContext.drawImage(
+    image,
+    sx, sy, sw, sh,
+    0, 0, zoomCanvas.width, zoomCanvas.height
+  );
+
+  zoomCanvas.hidden = false;
+  zoomEmpty.hidden = true;
+}
+
+function point(event) {
+  const rect = svg.getBoundingClientRect();
+
+  return {
+    x: Math.max(0, Math.min(1,
+      (event.clientX - rect.left) / rect.width)),
+    y: Math.max(0, Math.min(1,
+      (event.clientY - rect.top) / rect.height))
+  };
+}
+
+function hitTest(p) {
+  for (let i = measures.length - 1; i >= 0; i--) {
+    const m = measures[i];
+
+    if (
+      p.x >= m.x && p.x <= m.x + m.w &&
+      p.y >= m.y && p.y <= m.y + m.h
+    ) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+svg.addEventListener('pointerdown', event => {
+  if (!image.naturalWidth) return;
+
+  event.preventDefault();
+
+  const p = point(event);
+  const hit = hitTest(p);
+
+  if (hit >= 0) {
+    selected = hit;
+    update();
+    return;
+  }
+
+  drawing = true;
+  start = p;
+
+  svg.setPointerCapture(event.pointerId);
+
+  draft.setAttribute('x', p.x * 1000);
+  draft.setAttribute('y', p.y * 1000);
+  draft.setAttribute('width', 0);
+  draft.setAttribute('height', 0);
+  draft.setAttribute('visibility', 'visible');
+});
+
+svg.addEventListener('pointermove', event => {
+  if (!drawing || !start) return;
+
+  event.preventDefault();
+
+  const p = point(event);
+
+  const x = Math.min(start.x, p.x);
+  const y = Math.min(start.y, p.y);
+  const w = Math.abs(p.x - start.x);
+  const h = Math.abs(p.y - start.y);
+
+  draft.setAttribute('x', x * 1000);
+  draft.setAttribute('y', y * 1000);
+  draft.setAttribute('width', w * 1000);
+  draft.setAttribute('height', h * 1000);
+});
+
+function finishDrawing(event) {
+  if (!drawing || !start) return;
+
+  const p = point(event);
+
+  const x = Math.min(start.x, p.x);
+  const y = Math.min(start.y, p.y);
+  const w = Math.abs(p.x - start.x);
+  const h = Math.abs(p.y - start.y);
+
+  drawing = false;
+  start = null;
+
+  draft.setAttribute('visibility', 'hidden');
+
+  if (w < 0.008 || h < 0.008) return;
+
+  measures.push({x, y, w, h});
+  selected = measures.length - 1;
+
+  status.textContent =
+    'נוספה תיבה ' + measures.length + '!';
+
+  update();
+}
+
+svg.addEventListener('pointerup', finishDrawing);
+
+svg.addEventListener('pointercancel', () => {
+  drawing = false;
+  start = null;
+  draft.setAttribute('visibility', 'hidden');
+});
+
+prev.onclick = () => {
+  if (selected > 0) {
+    selected--;
+    update();
+  }
+};
+
+next.onclick = () => {
+  if (selected < measures.length - 1) {
+    selected++;
+    update();
+  }
+};
+
+deleteOne.onclick = () => {
+  if (selected < 0) return;
+
+  measures.splice(selected, 1);
+
+  if (measures.length === 0) {
+    selected = -1;
+  } else {
+    selected = Math.min(selected, measures.length - 1);
+  }
+
+  update();
+};
+
+clearAll.onclick = () => {
+  measures = [];
+  selected = -1;
+  status.textContent = 'כל הסימונים נמחקו.';
+  update();
+};
 
 file.addEventListener('change', () => {
   const f = file.files[0];
   if (!f) return;
 
-  if (preview.src) URL.revokeObjectURL(preview.src);
-  preview.hidden = true;
-
-  if (f.type.startsWith('image/')) {
-    preview.src = URL.createObjectURL(f);
-    preview.hidden = false;
-    status.textContent = 'התמונה נטענה בהצלחה!';
-  } else if (f.type === 'application/pdf') {
-    preview.removeAttribute('src');
+  if (!f.type.startsWith('image/')) {
     status.textContent =
-      'קובץ PDF נבחר. תמיכת הצגה תתווסף בשלב הבא.';
-  } else {
-    status.textContent = 'סוג קובץ לא נתמך.';
+      'כרגע נתמכים קובצי תמונה בלבד. PDF נוסיף בהמשך.';
+    file.value = '';
+    return;
   }
 
-  current = 0;
-  total = 1;
-  update();
+  if (objectURL) URL.revokeObjectURL(objectURL);
+
+  objectURL = URL.createObjectURL(f);
+
+  image.onload = () => {
+    measures = [];
+    selected = -1;
+
+    emptyMessage.hidden = true;
+    imageWrap.style.display = 'block';
+
+    status.textContent =
+      'התמונה נטענה בהצלחה! אפשר להתחיל לסמן תיבות.';
+
+    update();
+  };
+
+  image.onerror = () => {
+    status.textContent = 'לא הצלחנו לפתוח את התמונה.';
+  };
+
+  image.src = objectURL;
 });
 
-function update() {
-  counter.textContent = current + 1 + ' / ' + total;
-  prev.disabled = current <= 0;
-  next.disabled = current >= total - 1;
-}
-
-prev.onclick = () => {
-  current--;
-  update();
-};
-
-next.onclick = () => {
-  current++;
-  update();
-};
+update();
 </script>
+
 </body>
 </html>
