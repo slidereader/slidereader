@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide Reader</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #f3f0fa;
+  color: #29233b;
+}
+main {
+  max-width: 700px;
+  margin: auto;
+}
+h1 { text-align: center; }
+.panel {
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+  margin: 16px 0;
+  box-shadow: 0 3px 12px #00000010;
+}
+button, .upload {
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 18px;
+  background: #6650a4;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+button:disabled { opacity: .4; }
+input[type=file] { max-width: 100%; }
+#preview {
+  max-width: 100%;
+  display: block;
+  margin: 15px auto;
+}
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#counter {
+  font-size: 20px;
+  font-weight: bold;
+}
+.note {
+  color: #716b80;
+  line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>🎼 Slide Reader</h1>
+<p style="text-align:center">קוראים, מנגנים ומתקדמים יחד</p>
+
+<section class="panel">
+<h3>1. העלאת תווים</h3>
+<input id="file" type="file"
+accept="image/*,.pdf">
+<p class="note">אפשר להעלות צילום תווים או קובץ PDF.</p>
+<div id="status"></div>
+<img id="preview" hidden>
+</section>
+
+<section class="panel">
+<h3>2. מעבר בין תיבות</h3>
+<div class="controls">
+<button id="prev" disabled>הקודמת</button>
+<span id="counter">0 / 0</span>
+<button id="next" disabled>הבאה</button>
+</div>
+</section>
+
+<section class="panel">
+<h3>3. אזור העבודה</h3>
+<p class="note">
+בגרסה הבאה נוסיף סימון תיבות, הגדלה,
+וחזרה על תיבה נבחרת.
+</p>
+</section>
+</main>
+
+<script>
+const file = document.getElementById('file');
+const preview = document.getElementById('preview');
+const status = document.getElementById('status');
+const counter = document.getElementById('counter');
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+
+let current = 0;
+let total = 0;
+
+file.addEventListener('change', () => {
+  const f = file.files[0];
+  if (!f) return;
+
+  if (preview.src) URL.revokeObjectURL(preview.src);
+  preview.hidden = true;
+
+  if (f.type.startsWith('image/')) {
+    preview.src = URL.createObjectURL(f);
+    preview.hidden = false;
+    status.textContent = 'התמונה נטענה בהצלחה!';
+  } else if (f.type === 'application/pdf') {
+    preview.removeAttribute('src');
+    status.textContent =
+      'קובץ PDF נבחר. תמיכת הצגה תתווסף בשלב הבא.';
+  } else {
+    status.textContent = 'סוג קובץ לא נתמך.';
+  }
+
+  current = 0;
+  total = 1;
+  update();
+});
+
+function update() {
+  counter.textContent = current + 1 + ' / ' + total;
+  prev.disabled = current <= 0;
+  next.disabled = current >= total - 1;
+}
+
+prev.onclick = () => {
+  current--;
+  update();
+};
+
+next.onclick = () => {
+  current++;
+  update();
+};
+</script>
+</body>
+</html>
