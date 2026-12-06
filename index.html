@@ -3,7 +3,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slide Reader</title>
 
 <style>
@@ -11,16 +11,13 @@
 
 body {
   margin: 0;
-  padding: 16px;
+  padding: 14px;
   font-family: Arial, sans-serif;
   background: #f3f0fa;
   color: #29233b;
 }
 
-main {
-  max-width: 850px;
-  margin: auto;
-}
+main { max-width: 850px; margin: auto; }
 
 h1 { text-align: center; color: #59428f; }
 h2 { font-size: 19px; }
@@ -33,10 +30,10 @@ h2 { font-size: 19px; }
   box-shadow: 0 3px 12px #00000010;
 }
 
-button, .upload {
+button {
   border: 0;
   border-radius: 10px;
-  padding: 12px 17px;
+  padding: 12px 16px;
   background: #6650a4;
   color: white;
   font-size: 16px;
@@ -44,25 +41,11 @@ button, .upload {
   margin: 4px;
 }
 
-button:disabled {
-  opacity: .35;
-  cursor: default;
-}
+button:disabled { opacity: .4; }
+.secondary { background: #e9e3f5; color: #493875; }
+.danger { background: #a84455; }
 
-button.secondary {
-  background: #e9e3f5;
-  color: #493875;
-}
-
-button.danger {
-  background: #a84455;
-}
-
-.note {
-  color: #716b80;
-  line-height: 1.5;
-  font-size: 14px;
-}
+.note { color: #716b80; line-height: 1.5; font-size: 14px; }
 
 #file { max-width: 100%; }
 
@@ -78,8 +61,6 @@ button.danger {
   border: 2px solid #ddd5ec;
   border-radius: 10px;
   background: #fafafa;
-  position: relative;
-  min-height: 80px;
 }
 
 #imageWrap {
@@ -105,7 +86,6 @@ button.danger {
   height: 100%;
   touch-action: none;
   cursor: crosshair;
-  overflow: visible;
 }
 
 .measure {
@@ -181,6 +161,13 @@ button.danger {
   line-height: 1.6;
 }
 
+.exportButton {
+  width: 100%;
+  padding: 16px;
+  font-size: 18px;
+  background: #347c70;
+}
+
 @media (max-width: 480px) {
   body { padding: 9px; }
   .panel { padding: 12px; }
@@ -193,44 +180,31 @@ button.danger {
 <main>
 
 <h1>🎼 Slide Reader</h1>
-<p style="text-align:center">
-קוראים, מסמנים ומנגנים יחד
-</p>
+<p style="text-align:center">קוראים, מסמנים ומנגנים יחד</p>
 
 <section class="panel">
 <h2>1. העלאת תווים</h2>
-
 <input id="file" type="file" accept="image/*">
-
-<p class="note">
-העלי צילום של תווים מהמכשיר שלך.
-מומלץ צילום ברור וישר.
-</p>
-
+<p class="note">העלי צילום ברור וישר של התווים.</p>
 <div id="status">ממתין להעלאת תווים...</div>
 </section>
 
 <section class="panel">
 <h2>2. סימון תיבות</h2>
-
 <p class="note">
 הניחי אצבע על התווים וגררי באלכסון
 כדי ליצור מלבן סביב תיבה.
-חזרי על הפעולה כדי לסמן תיבות נוספות.
+אפשר לסמן כמה תיבות.
 </p>
 
 <div id="workArea">
   <div id="emptyMessage" class="empty">
     🎵 התווים יופיעו כאן לאחר העלאת תמונה
   </div>
-
   <div id="imageWrap">
     <img id="scoreImage" alt="צילום התווים">
-
-    <svg id="drawing"
-      viewBox="0 0 1000 1000"
+    <svg id="drawing" viewBox="0 0 1000 1000"
       preserveAspectRatio="none">
-
       <g id="rectangles"></g>
       <rect id="draft" class="temporary"
         x="0" y="0" width="0" height="0"
@@ -243,20 +217,15 @@ button.danger {
   <button class="secondary" id="deleteOne" disabled>
     מחיקת תיבה נבחרת
   </button>
-
   <button class="danger" id="clearAll" disabled>
     מחיקת כל הסימונים
   </button>
 </div>
-
-<p class="note">
-לחיצה על מלבן קיים תבחר את התיבה שלו.
-</p>
+<p class="note">לחיצה על מלבן קיים תבחר את התיבה שלו.</p>
 </section>
 
 <section class="panel">
 <h2>3. התיבות שסימנת</h2>
-
 <div id="measureList">
   <span class="note">עדיין לא סומנו תיבות.</span>
 </div>
@@ -264,7 +233,6 @@ button.danger {
 
 <section class="panel">
 <h2>4. ניווט בין התיבות</h2>
-
 <div class="controls">
   <button id="prev" disabled>◀ הקודמת</button>
   <span id="counter">0 / 0</span>
@@ -274,12 +242,24 @@ button.danger {
 
 <section class="panel">
 <h2>5. הגדלת התיבה הנבחרת</h2>
-
 <canvas id="zoomCanvas" hidden></canvas>
-
 <div id="zoomEmpty" class="empty">
   בחרי תיבה כדי לראות אותה בהגדלה.
 </div>
+</section>
+
+<section class="panel">
+<h2>6. ייצוא ושמירת התווים</h2>
+<p class="note">
+הקובץ יכלול עמוד ראשון עם היצירה המלאה
+והסימונים, ולאחריו עמוד נפרד לכל תיבה מוגדלת.
+</p>
+<button class="exportButton" id="exportPDF">
+  📄 יצירת קובץ PDF
+</button>
+<p class="note">
+הייצוא מתבצע בדפדפן שלך. לא מעלים את התווים לשרת.
+</p>
 </section>
 
 </main>
@@ -313,13 +293,13 @@ let start = null;
 let objectURL = null;
 
 function update() {
-  counter.textContent =
-    measures.length === 0 ? '0 / 0' :
-    (selected + 1) + ' / ' + measures.length;
+  counter.textContent = measures.length === 0
+    ? '0 / 0'
+    : (selected + 1) + ' / ' + measures.length;
 
   prev.disabled = selected <= 0;
-  next.disabled =
-    selected < 0 || selected >= measures.length - 1;
+  next.disabled = selected < 0 ||
+    selected >= measures.length - 1;
 
   deleteOne.disabled = selected < 0;
   clearAll.disabled = measures.length === 0;
@@ -342,8 +322,8 @@ function renderList() {
     const b = document.createElement('button');
     b.className = 'measureButton' +
       (i === selected ? ' active' : '');
-
     b.textContent = 'תיבה ' + (i + 1);
+
     b.onclick = () => {
       selected = i;
       update();
@@ -400,8 +380,7 @@ function renderZoom() {
   );
 
   zoomContext.drawImage(
-    image,
-    sx, sy, sw, sh,
+    image, sx, sy, sw, sh,
     0, 0, zoomCanvas.width, zoomCanvas.height
   );
 
@@ -427,9 +406,7 @@ function hitTest(p) {
     if (
       p.x >= m.x && p.x <= m.x + m.w &&
       p.y >= m.y && p.y <= m.y + m.h
-    ) {
-      return i;
-    }
+    ) return i;
   }
   return -1;
 }
@@ -467,15 +444,10 @@ svg.addEventListener('pointermove', event => {
 
   const p = point(event);
 
-  const x = Math.min(start.x, p.x);
-  const y = Math.min(start.y, p.y);
-  const w = Math.abs(p.x - start.x);
-  const h = Math.abs(p.y - start.y);
-
-  draft.setAttribute('x', x * 1000);
-  draft.setAttribute('y', y * 1000);
-  draft.setAttribute('width', w * 1000);
-  draft.setAttribute('height', h * 1000);
+  draft.setAttribute('x', Math.min(start.x, p.x) * 1000);
+  draft.setAttribute('y', Math.min(start.y, p.y) * 1000);
+  draft.setAttribute('width', Math.abs(p.x - start.x) * 1000);
+  draft.setAttribute('height', Math.abs(p.y - start.y) * 1000);
 });
 
 function finishDrawing(event) {
@@ -490,7 +462,6 @@ function finishDrawing(event) {
 
   drawing = false;
   start = null;
-
   draft.setAttribute('visibility', 'hidden');
 
   if (w < 0.008 || h < 0.008) return;
@@ -498,9 +469,7 @@ function finishDrawing(event) {
   measures.push({x, y, w, h});
   selected = measures.length - 1;
 
-  status.textContent =
-    'נוספה תיבה ' + measures.length + '!';
-
+  status.textContent = 'נוספה תיבה ' + measures.length + '!';
   update();
 }
 
@@ -531,11 +500,9 @@ deleteOne.onclick = () => {
 
   measures.splice(selected, 1);
 
-  if (measures.length === 0) {
-    selected = -1;
-  } else {
-    selected = Math.min(selected, measures.length - 1);
-  }
+  selected = measures.length === 0
+    ? -1
+    : Math.min(selected, measures.length - 1);
 
   update();
 };
@@ -565,12 +532,11 @@ file.addEventListener('change', () => {
   image.onload = () => {
     measures = [];
     selected = -1;
-
     emptyMessage.hidden = true;
     imageWrap.style.display = 'block';
 
     status.textContent =
-      'התמונה נטענה בהצלחה! אפשר להתחיל לסמן תיבות.';
+      'התמונה נטענה! אפשר להתחיל לסמן תיבות.';
 
     update();
   };
@@ -581,6 +547,217 @@ file.addEventListener('change', () => {
 
   image.src = objectURL;
 });
+
+// ===== PDF EXPORT =====
+
+document.getElementById('exportPDF').onclick = () => {
+
+  if (!image.complete || !image.naturalWidth) {
+    alert('יש להעלות צילום תווים קודם.');
+    return;
+  }
+
+  if (measures.length === 0) {
+    alert('יש לסמן לפחות תיבה אחת לפני הייצוא.');
+    return;
+  }
+
+  // פתיחת חלון מתוך הלחיצה, כדי למנוע חסימת חלונות קופצים
+  const win = window.open('', '_blank');
+
+  if (!win) {
+    alert('הדפדפן חסם את החלון החדש. יש לאפשר חלונות קופצים.');
+    return;
+  }
+
+  try {
+    // יצירת עותק של היצירה המלאה
+    const fullCanvas = document.createElement('canvas');
+    fullCanvas.width = image.naturalWidth;
+    fullCanvas.height = image.naturalHeight;
+
+    const ctx = fullCanvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+
+    // מסגרות ומספרים על התמונה המלאה
+    measures.forEach((m, i) => {
+      const x = m.x * image.naturalWidth;
+      const y = m.y * image.naturalHeight;
+      const w = m.w * image.naturalWidth;
+      const h = m.h * image.naturalHeight;
+
+      ctx.lineWidth = Math.max(4, image.naturalWidth / 400);
+      ctx.strokeStyle = '#7048bd';
+      ctx.strokeRect(x, y, w, h);
+
+      const fontSize = Math.max(24, image.naturalWidth / 35);
+      ctx.font = 'bold ' + fontSize + 'px Arial';
+
+      const label = String(i + 1);
+      const labelWidth = ctx.measureText(label).width;
+      const labelHeight = fontSize * 1.3;
+
+      const labelY = Math.max(0, y - labelHeight);
+
+      ctx.fillStyle = '#7048bd';
+      ctx.fillRect(
+        x, labelY, labelWidth + 18, labelHeight
+      );
+
+      ctx.fillStyle = 'white';
+      ctx.fillText(
+        label, x + 9, Math.max(fontSize, y - 5)
+      );
+    });
+
+    const fullImage = fullCanvas.toDataURL('image/jpeg', 0.95);
+
+    // יצירת עמוד מוגדל לכל תיבה
+    const pages = measures.map((m, i) => {
+      const padX = m.w * 0.06;
+      const padY = m.h * 0.12;
+
+      const x = Math.max(0, m.x - padX);
+      const y = Math.max(0, m.y - padY);
+      const right = Math.min(1, m.x + m.w + padX);
+      const bottom = Math.min(1, m.y + m.h + padY);
+
+      const sx = x * image.naturalWidth;
+      const sy = y * image.naturalHeight;
+      const sw = (right - x) * image.naturalWidth;
+      const sh = (bottom - y) * image.naturalHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(sw));
+      canvas.height = Math.max(1, Math.round(sh));
+
+      const c = canvas.getContext('2d');
+
+      c.drawImage(
+        image, sx, sy, sw, sh,
+        0, 0, canvas.width, canvas.height
+      );
+
+      // מסגרת ומספר גם בחוברת התיבות
+      c.lineWidth = Math.max(3, canvas.width / 250);
+      c.strokeStyle = '#7048bd';
+      c.strokeRect(
+        2, 2,
+        Math.max(1, canvas.width - 4),
+        Math.max(1, canvas.height - 4)
+      );
+
+      return {
+        number: i + 1,
+        src: canvas.toDataURL('image/jpeg', 0.95)
+      };
+    });
+
+    const pagesHTML = pages.map(p => `
+      <section class="page">
+        <h2>תיבה ${p.number}</h2>
+        <img src="${p.src}" alt="תיבה ${p.number}">
+      </section>
+    `).join('');
+
+    win.document.open();
+    win.document.write(`
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide Reader - תווים</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: Arial, sans-serif;
+    color: #29233b;
+    margin: 0;
+    text-align: center;
+  }
+
+  .toolbar {
+    padding: 18px;
+    background: #f3f0fa;
+    margin-bottom: 20px;
+  }
+
+  button {
+    background: #6650a4;
+    color: white;
+    border: 0;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  .page {
+    height: 275mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  h1 { font-size: 22px; }
+  h2 { font-size: 22px; margin: 0 0 12px; }
+
+  .page img {
+    max-width: 100%;
+    max-height: 245mm;
+    object-fit: contain;
+  }
+
+  @media print {
+    .toolbar { display: none; }
+    body { margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <h1>🎼 Slide Reader</h1>
+  <p>התווים שלך מוכנים לייצוא</p>
+  <button onclick="window.print()">
+    🖨️ הדפסה / שמירה כ-PDF
+  </button>
+  <p>בחלון ההדפסה בחרי "שמירה כ-PDF".</p>
+</div>
+
+<section class="page">
+  <h2>התווים המקוריים – עם סימונים</h2>
+  <img src="${fullImage}" alt="התווים עם הסימונים">
+</section>
+
+${pagesHTML}
+
+</body>
+</html>
+    `);
+
+    win.document.close();
+
+  } catch (error) {
+    win.close();
+    alert('אירעה שגיאה ביצירת המסמך. נסי שוב עם תמונה קטנה יותר.');
+  }
+};
 
 update();
 </script>
